@@ -1,0 +1,108 @@
+{
+  "seed": 2027,
+  "fit_dialogues": 15900,
+  "calibration_dialogues": 3976,
+  "trials": [
+    {
+      "weight": 0.0,
+      "thresholds": {
+        "Goods": 0.47500000000000014,
+        "Transport": 0.5500000000000003,
+        "Realty": 0.3750000000000001,
+        "Services": 0.4500000000000001
+      },
+      "f1": {
+        "Goods": 0.9088541666666666,
+        "Transport": 0.9211195928753181,
+        "Realty": 0.8710280373831776,
+        "Services": 0.6601941747572816
+      },
+      "macro": 0.8402989929206109
+    },
+    {
+      "weight": 0.25,
+      "thresholds": {
+        "Goods": 0.5250000000000001,
+        "Transport": 0.6250000000000002,
+        "Realty": 0.4000000000000001,
+        "Services": 0.25000000000000006
+      },
+      "f1": {
+        "Goods": 0.9071895424836601,
+        "Transport": 0.9134948096885813,
+        "Realty": 0.8614232209737828,
+        "Services": 0.6561264822134387
+      },
+      "macro": 0.8345585138398657
+    },
+    {
+      "weight": 0.5,
+      "thresholds": {
+        "Goods": 0.5750000000000002,
+        "Transport": 0.5250000000000001,
+        "Realty": 0.4500000000000001,
+        "Services": 0.3750000000000001
+      },
+      "f1": {
+        "Goods": 0.9062087186261559,
+        "Transport": 0.9113924050632911,
+        "Realty": 0.8506616257088847,
+        "Services": 0.6486486486486487
+      },
+      "macro": 0.8292278495117451
+    },
+    {
+      "weight": 0.75,
+      "thresholds": {
+        "Goods": 0.5750000000000002,
+        "Transport": 0.6000000000000002,
+        "Realty": 0.5000000000000002,
+        "Services": 0.3750000000000001
+      },
+      "f1": {
+        "Goods": 0.9047619047619048,
+        "Transport": 0.9092465753424658,
+        "Realty": 0.8365019011406845,
+        "Services": 0.6550218340611353
+      },
+      "macro": 0.8263830538265475
+    },
+    {
+      "weight": 1.0,
+      "thresholds": {
+        "Goods": 0.5500000000000003,
+        "Transport": 0.6250000000000002,
+        "Realty": 0.6000000000000002,
+        "Services": 0.3750000000000001
+      },
+      "f1": {
+        "Goods": 0.8988173455978975,
+        "Transport": 0.9062768701633706,
+        "Realty": 0.8293650793650794,
+        "Services": 0.6462882096069869
+      },
+      "macro": 0.8201868761833335
+    }
+  ],
+  "chosen": {
+    "weight": 0.0,
+    "thresholds": {
+      "Goods": 0.47500000000000014,
+      "Transport": 0.5500000000000003,
+      "Realty": 0.3750000000000001,
+      "Services": 0.4500000000000001
+    },
+    "f1": {
+      "Goods": 0.9088541666666666,
+      "Transport": 0.9211195928753181,
+      "Realty": 0.8710280373831776,
+      "Services": 0.6601941747572816
+    },
+    "macro": 0.8402989929206109
+  },
+  "fit_chat_ids_sha256": "9dd7bb7f184155ffb6550a3c7fa1cf2e2c5f9ba648a5af164bd38c63e65883ab",
+  "calibration_chat_ids_sha256": "9d4e8f51fed4847ba10de3cfc4acc09e69ebab68fbeffcf312f19fe87fa0d0b3",
+  "note": "Configuration chosen exclusively on held-out train calibration. No val or test labels consumed. No refit on val.",
+  "val_prediction_sha256": "e05bd60ea1458f3c9867c089f50cc002ecb1429b4e6b44f3d3937e69e17bf2e5",
+  "test_prediction_sha256": "8c9d4668d64c75468610bb62f6bc6fc4171f9402e6221a4427b488c6ce09ca3e"
+}

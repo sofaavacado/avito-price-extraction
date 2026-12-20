@@ -1,0 +1,10 @@
+{
+  "macro_f1": 0.8351925709863682,
+  "f1": {
+    "Goods": 0.9267515923566879,
+    "Transport": 0.9238095238095239,
+    "Realty": 0.8473520249221184,
+    "Services": 0.6428571428571429
+  },
+  "protocol": "val labels used only in evaluation, but val was used in earlier project versions; not a new independent test."
+}

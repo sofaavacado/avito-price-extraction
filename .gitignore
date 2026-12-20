@@ -1,0 +1,10 @@
+data/
+*.csv
+*.pkl
+*.npz
+*.zip
+.venv/
+__pycache__/
+.idea/
+results_new/
+v3_results/
