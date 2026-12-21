@@ -47,7 +47,7 @@ def extra(df,cd):
               len(seller_before),len(seller_after),len(ms)-r.mi, sum(m['text'].strip()==r.raw for m in ms if not m['side']),
               sum(r.raw in m['text'] for m in ms if m['side']), int(r.raw in prev), int(r.raw in nxt)]
         out.append(f)
-        # Exclude vertical in lexical views to transfer evidence between categories.
+        
         texts.append('LEFT '+norm(l[-140:])+' VALUE '+norm(rr[:140])+' FORMAT '+re.sub(r'\d+','D',r.raw.lower())+' PREV '+norm(prev[-240:])+' NEXT '+norm(nxt[:180]))
     return np.hstack([x,np.asarray(out,np.float32)]),texts
 
