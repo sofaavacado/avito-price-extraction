@@ -14,8 +14,7 @@ from context import extra, group_feats
 
 SEED=2027
 VERTICALS=['Goods','Transport','Realty','Services']
-# Fixed experiment design, set before evaluating val:
-BLENDS=(0.,.25,.5,.75,1.) # listwise probability weight
+BLENDS=(0.,.25,.5,.75,1.)
 THRESHOLDS=np.arange(.05,.96,.025)
 def group_ids(rows):
     g=rows.di.to_numpy()
@@ -23,14 +22,13 @@ def group_ids(rows):
     length=np.diff(np.r_[start,len(g)])
     return start,length
 def listwise_fit(X,rows,y):
-    # Explicit NONE logit 0; exact duplicate text is a single choice (mean of exp).
     X=X.astype(np.float64,copy=False)
     start,lens=group_ids(rows)
     dup=rows.groupby(['di','raw'],sort=False).raw.transform('size').to_numpy()
     adj=np.log(dup)
     n=len(start)
     positive=np.add.reduceat(y,start)>0
-    reg=.35 # fixed L2 penalty in summed per-dialogue objective
+    reg=.35
     def objective(w):
         logits=X@w-adj
         mx=np.maximum(0,np.maximum.reduceat(logits,start))
@@ -52,7 +50,6 @@ def listwise_predict(X,rows,w):
     mx=np.maximum(0,np.maximum.reduceat(v,start))
     ex=np.exp(v-np.repeat(mx,lens)); den=np.add.reduceat(ex,start)+np.exp(-mx)
     p=ex/np.repeat(den,lens)
-    # Collapse duplicate exact strings: probabilities refer to distinct answer strings.
     z=rows[['di','raw']].copy();z['p']=p
     return z.groupby(['di','raw'],sort=False).p.transform('sum').to_numpy()
 
@@ -81,11 +78,11 @@ def main():
     result=Path(args.output_dir);result.mkdir(parents=True,exist_ok=True)
     data=Path(args.data)
     train=pd.read_csv(data/'train.csv',dtype=str,keep_default_na=False)
-    # Validation target column explicitly excluded during model fitting and prediction.
+    
     val=pd.read_csv(data/'val.csv',usecols=['chat_id','vertical','payload'],dtype=str,keep_default_na=False)
     test=pd.read_csv(data/'test.csv',usecols=['chat_id','vertical','payload'],dtype=str,keep_default_na=False)
     with open(args.cache,'rb') as f:raw=pickle.load(f)
-    # Drop cached validation/test labels immediately; all non-train data is unlabeled.
+    
     raw=[raw[0],(raw[1][0],raw[1][1],raw[1][2],None),(raw[2][0],raw[2][1],raw[2][2],None)]
     strata=train.vertical+'_'+(train.target!='NONE').astype(str)
     fit_idx,cal_idx=next(StratifiedGroupKFold(n_splits=5,shuffle=True,random_state=SEED).split(train,strata,groups=train.chat_id))
@@ -101,7 +98,7 @@ def main():
     ext=[extra(q,c) for q,c in zip(d,cd)]
     print('fit dialogues',len(fit),'calibration dialogues',len(cal),flush=True)
     mat=[[] for _ in d]
-    # Two distinct lexical views: marked local context and character boundary context.
+    
     corpora=[[[' '.join([t[0],t[3]]) for t in c[2]] for c in cd],
              [[t[1] for t in c[2]] for c in cd],
              [x[1] for x in ext]]
@@ -136,7 +133,7 @@ def main():
     for j,p in enumerate([oof,*pred]):
         Z.append(np.hstack([ext[j][0],*[group_feats(cd[j][0],p[:,k]) for k in range(4)]]))
     tree=[np.zeros(len(c[0])) for c in cd[1:]]
-    # Balance vertical contribution at training time (not using val prevalence).
+    
     counts=fit.vertical.value_counts()
     weight=fit.vertical.iloc[tr.di].map(len(fit)/(4*counts)).to_numpy()
     for leaves in [15,31,63]:
@@ -144,7 +141,7 @@ def main():
         model.fit(Z[0],y,sample_weight=weight)
         for a in range(3):tree[a]+=model.predict_proba(Z[a+1])[:,1]/3
         print('boosting',leaves,flush=True)
-    # Only internal train-calibration labels used for model selection and thresholding.
+    
     trials=[]
     for w in BLENDS:
         r,q=best(cc[0],(1-w)*tree[0]+w*pred[0][:,3],len(cal))
