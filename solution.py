@@ -10,7 +10,7 @@ warnings.filterwarnings('ignore')
 SEED=42
 NUM=r'\d+(?:(?:[.,:’\'][ \u00a0]?)\d+|[ \u00a0\u202f]+\d{3}(?!\d))*'
 WORD=r'(?:один|одна|одну|единичку|два|две|двух|три|тр[её]х|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|тридцать|сорок|пятьдесят|пятьсят|шестьдесят|семьдесят|восемьдесят|девяносто|сто|двести|триста|четыреста|пятьсот|шестьсот|семьсот|восемьсот|девятьсот|тр[её]хсот|полтора|полторы|полтос|полтинник|сотк[ауи]|десятк[ауи]|пят[её]рк[ауи]|двестиписят|пару|полмиллиона|милл?ион(?:а|ов)?|мильон(?:а|ов)?|лям(?:а|ов|он|чик)?|лимон(?:а|ов)?|тысяч[аиу]?|тыщ[аиу]?|сотен)'
-# More than one suffix is allowed (e.g. "тысяч рублей", "млн. руб.").
+
 SUFFIX=r'(?:тысяч(?:ами|ах|и|а|у)?|тысч|тысяче|тыщ(?:а|и|у)?|тыс|тысич|тисич|тисяч|тысячь|тысячь|тысч|тис|тыч|тыч|тсч|тч|тыр|ты|тиш|тым|мр|лур|рт|м\.л|ть|ток|л|млрд|миллиард(?:а|ов)?|милл?ион(?:а|ов)?|мильон(?:а|ов)?|млн|мил|миль|мл|лям(?:а|ов)?|лимон(?:а|ов)?|кк|[кk]|т\.?[ \u00a0]*р|т\.?[ \u00a0]*руб(?:лей|ля)?|т|м|руб(?:лей|ля|ль|ле)?|р|рэ|₽|€|\$|доллар(?:ов|а)?|дирхам|штук|сот|нал(?:ичными)?)'
 SRE=re.compile(r'[ \u00a0\u202f]*\.?[ \u00a0\u202f]*'+SUFFIX+r'(?![А-Яа-яЁёA-Za-z])',re.I)
 NUMRE=re.compile(NUM)
@@ -44,7 +44,7 @@ def spans(t):
         for end in (b,e):
             m=ALT_END.match(t,end)
             if m:add(a,m.end())
-        # compound million/thousand notations (e.g. 1 млн 200 тыс)
+        
         if e>b and re.search(r'млн|мил|лям|[мm]$',t[b:e],re.I):
             m=re.compile(r'[ \u00a0]*'+NUM).match(t,e)
             if m:
@@ -58,11 +58,11 @@ def spans(t):
         a,b=m.span()
         if not ok(a,b):continue
         suffixes(a,b)
-        # Multiple-part spans can be adjacent quantities or prices. Include the constituent numbers.
+        
         parts=list(re.finditer(r'\d+',m.group()))
         if len(parts)>1:
             for p in parts:
-                # Do not include an integer prefix ending at decimal comma/dot unless space.
+                
                 if p.start()==0 and len(parts)==2 and re.search(r'[.,:]\s*',m.group()):continue
                 suffixes(a+p.start(),a+p.end())
             for p in parts[1:]:
@@ -70,7 +70,6 @@ def spans(t):
         if b<len(t) and t[b]=='.':add(a,b+1)
         plus=re.match(r"\s*\+\s*"+NUM,t[b:])
         if plus:suffixes(a,b+plus.end())
-        # often range with a shared monetary unit; both endpoints considered.
         r=re.match(r'\s*[-–—/]\s*'+NUM,t[b:])
         if r:
             suffixes(a,b+r.end())
@@ -157,10 +156,10 @@ def candidate_data(df):
             v=value(raw); vc=comparable(raw,r.vertical)
             local_left=mask(left[-180:]);local_right=mask(right[:180])
             marked=local_left+' ЦЕНАМЕТКА '+local_right
-            # Include candidate formatting, local syntactic boundaries, dialogue context.
+            
             normshape=shape(raw).replace(' ','_')
             shape_text=' формат_'+normshape+' '
-            # Separate features for identifying price semantics and precise span boundaries.
+            
             tex1=r.vertical+' '+marked+' '+shape_text
             tex2='left '+mask(left[-75:])+' VALUE '+mask(right[:75])+' shape '+normshape
             tex3='before '+mask(safe(prevsell,200))+' after '+mask(safe(nextsell,200))
@@ -178,7 +177,7 @@ def candidate_data(df):
             len(left.strip()),len(right.strip()),bool(re.search(r'\w$',left)),bool(re.match(r'\w',right)),bool(re.search(r'[?!.]\s*$',left)),bool(re.match(r'\s*[?!.]',right)),bool(re.search(r'\d\s*[-–—]\s*$',left)),bool(re.match(r'\s*[-–—]\s*\d',right)), t.count('?'), t.count('!'), len(t.split()), i>0 and sides[i-1], i+1<len(ms) and sides[i+1],len(prevsell),len(nextsell)]
             for ctx in (left[-60:],right[:60],t,prevsell,nextsell):
                 f+=stats(ctx)
-            # Compact delimiter and lexical features.
+            
             f += [len(re.findall(r'\d+',left)),len(re.findall(r'\d+',right)),sum(c.isalpha() for c in t),len(re.findall(r'\d+',prevsell)),len(re.findall(r'\d+',nextsell)),bool(re.match(r'\s*[a-zа-яё]{1,3}\b',right,re.I)), bool(re.search(r'[.,]\s*$',left)), bool(re.match(r'[.,]\d',right)),bool(re.search(r'\d\s*$',left)),bool(re.match(r'\s*\d',right))]
             features.append(f)
             rows.append((di,raw,i,a,b))
@@ -238,7 +237,7 @@ def fit_pipeline(train, others, train_data, other_data, folds=5, fit_seed=SEED, 
     vecs=make_vectorizers()
     oof=np.zeros((len(tr),len(vecs)+1),dtype=np.float32)
     others_pred=[np.zeros((len(o[0]),len(vecs)+1),dtype=np.float32) for o in other_data]
-    # Vocabulary uses only the training split, without any validation/test examples.
+    
     X=[];OT=[[] for _ in others]
     for k,(col,vec) in enumerate(vecs):
         X.append(vec.fit_transform([t[col] for t in tx]))
@@ -256,11 +255,10 @@ def fit_pipeline(train, others, train_data, other_data, folds=5, fit_seed=SEED, 
             oof[b,k]=clf.predict_proba(m[b])[:,1]
             for z,o in enumerate(OT):others_pred[z][:,k]+=clf.predict_proba(o[k])[:,1]/folds
         print('linear OOF fold',fold+1,flush=True)
-    # Group-aware probability features compare nearby overlapping spans and competing prices.
+    
     Z=np.hstack([x,oof,group_features(tr,oof)])
     OO=[np.hstack([d[1],p,group_features(d[0],p)]) for d,p in zip(other_data,others_pred)]
     del X,OT
-    # Ensemble several depths; training fold scores only, no val labels used in fitting.
     preds=[np.zeros(len(d[0]),dtype=np.float64) for d in other_data]
     base=[]
     for depth,iterations in [(5,850),(7,900),(9,750)]:
@@ -304,7 +302,6 @@ def main():
     np.savez('model_scores.npz',val=val_pred,test=test_pred)
     if args.train_all:
         combined=pd.concat(d[:2],ignore_index=True)
-        # Reuse cached extracted features, offsetting dialogue ids.
         vr=cd[1][0].copy();vr.di+=len(d[0])
         train_data=(pd.concat([cd[0][0],vr],ignore_index=True),np.vstack([cd[0][1],cd[1][1]]),cd[0][2]+cd[1][2],np.concatenate([cd[0][3],cd[1][3]]))
         pred_all,=fit_pipeline(combined,[d[2]],train_data,[cd[2]],fit_seed=SEED+7)
